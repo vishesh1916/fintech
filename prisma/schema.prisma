@@ -1,0 +1,44 @@
+// AI Voice CFO - Prisma Schema
+// Database: SQLite for easy local development and Vercel deployment
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// User accounts with authentication
+model User {
+  id            String        @id @default(cuid())
+  email         String        @unique
+  password      String        // bcrypt hashed
+  name          String
+  phone         String?
+  businessName  String?
+  businessType  String?       // 'kirana', 'restaurant', 'salon', etc.
+  city          String?
+  onboarded     Boolean       @default(false)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  transactions  Transaction[]
+}
+
+// Financial transactions: income, expense, udhaar_given, udhaar_collected
+model Transaction {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String   // 'income' | 'expense' | 'udhaar_given' | 'udhaar_collected'
+  amount    Float
+  note      String?
+  category  String?
+  partyName String?  // Customer/supplier name for udhaar
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([type])
+  @@index([createdAt])
+}
